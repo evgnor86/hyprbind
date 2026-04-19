@@ -1,71 +1,77 @@
 # Hyprland Hotkeys Viewer
 
-Простое приложение для просмотра и управления горячими клавишами Hyprland. Отображает все биндинги из конфигурационных файлов Hyprland (`.conf`) в удобном окне с сортировкой и возможностью сохранения изменений.
+A simple application for viewing and managing Hyprland hotkeys. Displays all bindings from Hyprland configuration files (`.conf`) in a convenient window with sorting and the ability to save changes.
 
-## Возможности
+## Features
 
-- **Парсинг конфигураций** — автоматически читает все `.conf` файлы из `~/.config/hypr/`
-- **Группировка и сортировка** — биндинги группируются по типу (`bind`, `bindel`, `bindm`, `gesture`, `hyprexpo-gesture`) и сортируются по сложной иерархии:
-  - Сначала биндинги без модификаторов
-  - Затем только с Alt/Ctrl/Shift (без SUPER)
-  - Затем SUPER с Alt/Ctrl/Shift
-  - Затем SUPER без модификаторов
-  - Внутри групп сортировка по модификаторам (ALT, CTRL, SHIFT)
-  - Приоритет специальных клавиш (F-клавиши, стрелки и др.)
-  - Отдельные подгруппы для специальных символов, цифр, букв
-- **Визуальные разделители** — между типами биндингов и между подгруппами вставляются пустые строки для лучшей читаемости
-- **Сохранение сортировки** — нажмите `Ctrl+S` в окне, чтобы перезаписать исходные файлы отсортированными биндингами (сохраняются исходные строки и разделители)
-- **Тема Gruvbox Dark** — интерфейс использует тёмную тему Gruvbox с цветовой кодировкой типов биндингов
+- **Configuration parsing** — automatically reads all `.conf` files from `~/.config/hypr/`
+- **Grouping and sorting** — bindings are grouped by type (`bind`, `bindel`, `bindm`, `gesture`, `hyprexpo-gesture`) and sorted using a complex hierarchy:
+  - First, bindings without modifiers
+  - Then only with Alt/Ctrl/Shift (without SUPER)
+  - Then SUPER with Alt/Ctrl/Shift
+  - Then SUPER without modifiers
+  - Within groups, sorting by modifiers (ALT, CTRL, SHIFT)
+  - Priority of special keys (F‑keys, arrows, etc.)
+  - Separate subgroups for special symbols, digits, letters
+- **Visual separators** — empty lines are inserted between binding types and between subgroups for better readability
+- **Save sorting** — press `Ctrl+S` in the window to overwrite the original files with sorted bindings (original lines and separators are preserved)
+- **Unified configuration file** — all bindings are saved into a single file `~/.config/hypr/bindings.conf` for easier management
+- **Automatic source entry management** — the application ensures that `hyprland.conf` contains exactly one `source = ~/.config/hypr/bindings.conf` entry, removing duplicates and incorrect paths
+- **Gruvbox Dark theme** — the interface uses a dark Gruvbox theme with color coding for binding types
 
-## Зависимости
+## Dependencies
 
 - Python 3.7+
 - PyQt6
-- Hyprland (конфигурационные файлы)
+- Hyprland (configuration files)
 
-Установите PyQt6:
+Install PyQt6:
 ```bash
 pip install PyQt6
 ```
 
-## Установка
+## Installation
 
-1. Клонируйте репозиторий или скопируйте файлы `splash.py` и `HotkeyWindow.qml` в одну директорию.
-2. Убедитесь, что у вас есть конфигурационные файлы Hyprland в `~/.config/hypr/`.
-3. Запустите приложение:
+1. Clone the repository or copy the files `splash.py` and `HotkeyWindow.qml` into the same directory.
+2. Make sure you have Hyprland configuration files in `~/.config/hypr/`.
+3. Run the application:
 ```bash
 python3 splash.py
 ```
 
-## Использование
+## Usage
 
-После запуска появится окно со списком всех горячих клавиш, найденных в конфигурации Hyprland.
+After launching, a window will appear listing all hotkeys found in the Hyprland configuration.
 
-- **Левая колонка** — комбинация клавиш (модификаторы + клавиша) оформлена в рамки цвета, соответствующего типу биндинга.
-- **Правая колонка** — действие, выполняемое биндингом.
-- **Цвета типов**:
-  - `bind` — аква
-  - `bindel`, `bindl` — синий
-  - `bindm` — фиолетовый
-  - `gesture` — зелёный
-  - `hyprexpo-gesture` — красный
+- **Left column** — key combination (modifiers + key) framed in a color corresponding to the binding type.
+- **Right column** — the action performed by the binding.
+- **Type colors**:
+  - `bind` — aqua
+  - `bindel`, `bindl` — blue
+  - `bindm` — purple
+  - `gesture` — green
+  - `hyprexpo-gesture` — red
 
-### Горячие клавиши в интерфейсе
+### Hotkeys in the interface
 
-- `Escape` — закрыть окно
-- `Ctrl+S` — сохранить отсортированные биндинги обратно в исходные файлы (перезапись)
-- Клик вне окна — также закрывает окно (благодаря флагу `Qt.Tool`)
+- `Escape` — close the window
+- `Ctrl+S` — save sorted bindings back to the configuration files (overwrites)
+- Click outside the window — also closes the window (thanks to the `Qt.Tool` flag)
 
-## Сохранение сортировки
+## Functionality
 
-При нажатии `Ctrl+S` приложение перезаписывает каждый исходный конфигурационный файл, оставляя только строки биндингов (комментарии и другие строки удаляются). Биндинги записываются в отсортированном порядке, с пустыми строками между группами и подгруппами, что улучшает читаемость конфигурации.
+When you press `Ctrl+S`, the application writes all bindings into a single file `~/.config/hypr/bindings.conf` in sorted order, preserving empty lines between groups and subgroups. It also ensures that `hyprland.conf` contains a correct `source = ~/.config/hypr/bindings.conf` entry (removing any duplicates or incorrect paths).
 
-**Внимание:** Эта операция необратимо изменяет ваши конфигурационные файлы. Рекомендуется сделать backup перед первым сохранением.
+**Warning:** This operation irreversibly changes your configuration files. It is recommended to make a backup before the first save.
 
-## Детали реализации
+- **Unified configuration file**: All bindings are now saved into a single file `~/.config/hypr/bindings.conf` for easier management.
+- **Automatic source entry management**: The application ensures that `hyprland.conf` contains exactly one `source = ~/.config/hypr/bindings.conf` entry, removing duplicates and incorrect paths.
+- **Visual subgroup separators**: Empty lines are inserted between binding subgroups (special keys, digits, letters, others) for better visual organization.
 
-### Парсинг
-Функция `parse_hypr_bindings` использует регулярные выражения для извлечения биндингов из строк вида:
+## Implementation details
+
+### Parsing
+The `parse_hypr_bindings` function uses regular expressions to extract bindings from lines like:
 ```
 bind = SUPER, A, exec, kitty
 bindel = , SUPER, B, exec, firefox
@@ -73,19 +79,19 @@ bindm = SUPER, C, movetoworkspace, 1
 gesture = swipe, 3, right, hyprexpo:expo:prev
 ```
 
-Для каждого биндинга сохраняется исходная строка, тип, модификаторы, клавиша и действие.
+For each binding, the original line, type, modifiers, key, and action are stored.
 
-### Сортировка
-Ключ сортировки определяется функцией `sort_key`, которая использует вспомогательную функцию `get_subgroup`. Подгруппа определяется как кортеж `(group, mod_key, key_type)`, где:
-- `group` — номер группы (0–3) по иерархии модификаторов
-- `mod_key` — строка отсортированных модификаторов (например, "ALT SHIFT")
-- `key_type` — тип клавиши: `special`, `digit`, `letter`, `other`
+### Sorting
+The sort key is determined by the `sort_key` function, which uses the helper function `get_subgroup`. A subgroup is defined as a tuple `(group, mod_key, key_type)`, where:
+- `group` — group number (0–3) according to the modifier hierarchy
+- `mod_key` — string of sorted modifiers (e.g., "ALT SHIFT")
+- `key_type` — key type: `special`, `digit`, `letter`, `other`
 
-Специальные клавиши определены в словаре `SPECIAL_KEYS` (включая F1–F12, стрелки, Page Up/Down и др.) и имеют приоритет при сортировке.
+Special keys are defined in the `SPECIAL_KEYS` dictionary (including F1–F12, arrows, Page Up/Down, etc.) and have priority during sorting.
 
-### Визуальные разделители
-В модель данных добавляются элементы-разделители с полем `isSeparator: true` при изменении типа биндинга или подгруппы. В QML‑делегате разделитель отображается как прозрачный прямоугольник высотой 10 пикселей (пустая строка), что визуально отделяет группы и подгруппы.
+### Visual separators
+Separator items with the field `isSeparator: true` are added to the data model when the binding type or subgroup changes. In the QML delegate, a separator is displayed as a transparent rectangle 10 pixels high (an empty line), visually separating groups and subgroups.
 
-## Лицензия
+## License
 
-Проект распространяется под лицензией MIT. Используйте на свой страх и риск.
+The project is distributed under the MIT license. Use at your own risk.

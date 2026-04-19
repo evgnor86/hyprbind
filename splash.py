@@ -7,7 +7,7 @@ from PyQt6.QtCore import QUrl, QObject, pyqtSlot
 from PyQt6.QtGui import QGuiApplication, QFont
 from PyQt6.QtQml import QQmlApplicationEngine
 
-# Маппинг специальных клавиш для отображения
+# Mapping of special keys for display
 SPECIAL_KEYS = {
     "left": "←",
     "right": "→",
@@ -54,20 +54,20 @@ SPECIAL_KEYS = {
     "mouse:274": "Middle Mouse Button",
 }
 
-# Множество специальных клавиш для сортировки
+# Set of special keys for sorting
 SPECIAL_KEYS_SET = set(SPECIAL_KEYS.keys())
 
-# Порядок специальных клавиш для сортировки (сохраняет порядок из SPECIAL_KEYS)
+# Order of special keys for sorting (preserves order from SPECIAL_KEYS)
 SPECIAL_ORDER = {key: i for i, key in enumerate(SPECIAL_KEYS.keys())}
 
-# Множество специальных клавиш в нижнем регистре для регистронезависимой проверки
+# Set of special keys in lower case for case‑insensitive checking
 SPECIAL_KEYS_LOWER = {k.lower() for k in SPECIAL_KEYS}
-# Сопоставление нижнего регистра с порядком
+# Mapping from lower‑case to order
 SPECIAL_ORDER_LOWER = {k.lower(): i for i, k in enumerate(SPECIAL_KEYS)}
 
 
 def parse_hypr_bindings(config_dir):
-    """Парсит все файлы .conf в директории конфигурации Hyprland (рекурсивно)"""
+    """Parses all .conf files in the Hyprland configuration directory (recursively)"""
     from pathlib import Path
 
     bindings = []
@@ -77,17 +77,17 @@ def parse_hypr_bindings(config_dir):
         print(f"Error: Config directory not found at {config_dir}")
         return []
 
-    # Находим все файлы .conf в директории и поддиректориях (рекурсивно)
+    # Find all .conf files in the directory and subdirectories (recursively)
     conf_files = list(config_path.rglob("*.conf"))
     if not conf_files:
         print(f"No .conf files found in {config_dir}")
         return []
 
-    # Регулярные выражения для разных типов биндингов
+    # Regular expressions for different binding types
     patterns = [
         # bind = MOD, KEY, action, [params]
         r"^(bind\w*)\s*=\s*([^,]*?)\s*,\s*([^,]*?)\s*,\s*(.*?)\s*$",
-        # Для записей с параметрами в действии
+        # For entries with parameters in the action
         r"^(bind\w*)\s*=\s*([^,]*?)\s*,\s*([^,]*?)\s*,\s*(\w+)\s*,\s*(.*?)\s*$",
         # gesture = param1, param2, action
         r"^(gesture|hyprexpo-gesture)\s*=\s*([^,]*?)\s*,\s*([^,]*?)\s*,\s*(.*?)\s*$",
@@ -97,7 +97,7 @@ def parse_hypr_bindings(config_dir):
         try:
             with open(conf_file, "r") as f:
                 for line_num, raw_line in enumerate(f, 1):
-                    # Сохраняем исходную строку без символа новой строки
+                    # Save the original line without the newline character
                     original_line = raw_line.rstrip("\n")
                     line = original_line.strip()
                     if not line or line.startswith("#"):
@@ -109,41 +109,41 @@ def parse_hypr_bindings(config_dir):
                             groups = match.groups()
                             bind_type = groups[0]
 
-                            # Обработка gesture
+                            # Processing gesture
                             if bind_type.startswith("gesture"):
-                                # Для gesture groups[1] = param1, groups[2] = param2, groups[3] = action
+                                # For gesture groups[1] = param1, groups[2] = param2, groups[3] = action
                                 param1 = groups[1].strip() if len(groups) > 1 else ""
                                 param2 = groups[2].strip() if len(groups) > 2 else ""
                                 action_text = (
                                     groups[3].strip() if len(groups) > 3 else ""
                                 )
-                                # Формируем ключ как комбинацию параметров
+                                # Form the key as a combination of parameters
                                 mod = ""
                                 key = f"{param1}, {param2}"
                             else:
-                                # Обычные bind биндинги
+                                # Regular bind bindings
                                 mod = groups[1].strip() if len(groups) > 1 else ""
                                 key = groups[2].strip() if len(groups) > 2 else ""
-                                # Определяем действие и его аргументы
-                                if len(groups) == 5:  # С параметрами
+                                # Determine the action and its arguments
+                                if len(groups) == 5:  # With parameters
                                     action = groups[3].strip()
                                     params = groups[4].strip()
                                     action_text = f"{action} {params}"
-                                else:  # Без параметров
+                                else:  # Without parameters
                                     action_text = (
                                         groups[3].strip() if len(groups) > 3 else ""
                                     )
 
-                            # Пропускаем пустые или неинтересные записи
+                            # Skip empty or uninteresting entries
                             if not action_text:
                                 continue
-                            # Для не-gesture пропускаем пустой ключ
+                            # For non‑gesture skip empty key
                             if not bind_type.startswith("gesture") and (
                                 not key or key == ","
                             ):
                                 continue
 
-                            # Убираем лишние запятые в конце
+                            # Remove extra trailing commas
                             action_text = action_text.rstrip(",")
 
                             binding = {
@@ -165,67 +165,99 @@ def parse_hypr_bindings(config_dir):
 
 
 class SaveHandler(QObject):
-    """Обработчик сохранения биндингов обратно в файлы"""
+    """Handler for saving bindings back to files"""
 
     @pyqtSlot(list)
     def saveBindings(self, bindings):
-        """Сохраняет отсортированные биндинги в исходные файлы"""
+        """Saves sorted bindings into a single file bindings.conf"""
         if not bindings:
             return
 
-        # Группируем биндинги по исходным файлам
-        files_content = {}
-        for bind in bindings:
-            source_path = bind.get("source_path")
-            original_line = bind.get("original_line")
-            bind_type = bind.get("type")
-            if not source_path or not original_line:
-                continue
-            if source_path not in files_content:
-                files_content[source_path] = []
-            subgroup = get_subgroup(bind)
-            files_content[source_path].append((bind_type, subgroup, original_line))
+        from pathlib import Path
 
-        # Перезаписываем каждый файл только отсортированными биндингами
-        for file_path, entries in files_content.items():
+        bindings_path = Path.home() / ".config" / "hypr" / "bindings.conf"
+
+        # Collect original lines, sorted by type and subgroup
+        # (bindings are already sorted in the same order as in the interface)
+        prev_type = None
+        prev_subgroup = None
+        try:
+            with open(bindings_path, "w") as f:
+                for bind in bindings:
+                    original_line = bind.get("original_line")
+                    bind_type = bind.get("type")
+                    if not original_line:
+                        continue
+                    subgroup = get_subgroup(bind)
+                    if prev_type is not None and (
+                        prev_type != bind_type or prev_subgroup != subgroup
+                    ):
+                        f.write("\n")  # Empty line as a group separator
+                    f.write(original_line + "\n")
+                    prev_type = bind_type
+                    prev_subgroup = subgroup
+        except Exception:
+            pass  # Ignore save errors
+
+        # Check and adjust source = entries for bindings.conf in hyprland.conf
+        hyprland_conf = Path.home() / ".config" / "hypr" / "hyprland.conf"
+        if hyprland_conf.exists():
             try:
-                with open(file_path, "w") as f:
-                    prev_type = None
-                    prev_subgroup = None
-                    for bind_type, subgroup, line in entries:
-                        if prev_type is not None and (
-                            prev_type != bind_type or prev_subgroup != subgroup
-                        ):
-                            f.write("\n")  # Пустая строка как разделитель групп
-                        f.write(line + "\n")
-                        prev_type = bind_type
-                        prev_subgroup = subgroup
+                with open(hyprland_conf, "r") as f:
+                    lines = f.readlines()
+                import re
+
+                # Pattern for source = ... bindings.conf lines (any path)
+                pattern = re.compile(
+                    r"^\s*source\s*=\s*.*bindings\.conf\s*$", re.IGNORECASE
+                )
+                target_line = "source = ~/.config/hypr/bindings.conf"
+                indices_to_remove = []
+                has_correct = False
+                for i, line in enumerate(lines):
+                    if pattern.match(line):
+                        # Check if this line is already correct
+                        if line.strip() == target_line:
+                            has_correct = True
+                        else:
+                            # Remove only duplicates (incorrect paths)
+                            indices_to_remove.append(i)
+                # Remove duplicates (from the end so indices don't shift)
+                for i in reversed(indices_to_remove):
+                    del lines[i]
+                # If the correct line was not present, add it at the end
+                if not has_correct:
+                    lines.append(target_line + "\n")
+                # Rewrite the file only if there were changes
+                if indices_to_remove or not has_correct:
+                    with open(hyprland_conf, "w") as f:
+                        f.writelines(lines)
             except Exception:
-                pass  # Игнорируем ошибки сохранения
+                pass  # Ignore errors
 
 
 def get_subgroup(bind):
-    """Возвращает кортеж (group, mod_key, key_type) для определения подгруппы биндинга."""
+    """Returns a tuple (group, mod_key, key_type) for determining the binding's subgroup."""
     mod = bind.get("mod", "")
     key = bind.get("key", "")
-    # Разбираем модификаторы
+    # Parse modifiers
     import re
 
     mods = re.split(r"[,\s]+", mod.strip()) if mod else []
     mods = [m.upper() for m in mods if m]
 
-    # Определяем флаги
+    # Determine flags
     has_super = any(m in ("SUPER", "SUPER_L", "SUPER_R") for m in mods)
     has_alt = any(m == "ALT" for m in mods)
     has_ctrl = any(m == "CTRL" for m in mods)
     has_shift = any(m == "SHIFT" for m in mods)
     has_alt_ctrl_shift = has_alt or has_ctrl or has_shift
 
-    # Определяем группу согласно иерархии:
-    # 0: нет модификаторов (ни SUPER, ни alt/ctrl/shift)
-    # 1: только alt/ctrl/shift (без SUPER)
-    # 2: SUPER с alt/ctrl/shift
-    # 3: SUPER без alt/ctrl/shift (только SUPER)
+    # Determine the group according to the hierarchy:
+    # 0: no modifiers (neither SUPER nor alt/ctrl/shift)
+    # 1: only alt/ctrl/shift (without SUPER)
+    # 2: SUPER with alt/ctrl/shift
+    # 3: SUPER without alt/ctrl/shift (only SUPER)
     if not mods:
         group = 0
     elif not has_super and has_alt_ctrl_shift:
@@ -237,13 +269,13 @@ def get_subgroup(bind):
     else:
         group = 0
 
-    # Создаем ключ сортировки модификаторов внутри группы
+    # Create a modifier sorting key within the group
     priority_order = {"ALT": 1, "CTRL": 2, "SHIFT": 3}
     mods_filtered = [m for m in mods if m in priority_order]
     mods_sorted = sorted(mods_filtered, key=lambda m: priority_order[m])
-    mod_key = " ".join(mods_sorted)  # например, "ALT" или "ALT SHIFT"
+    mod_key = " ".join(mods_sorted)  # e.g., "ALT" or "ALT SHIFT"
 
-    # Определяем тип ключа
+    # Determine the key type
     key_lower = key.lower()
     if key_lower in SPECIAL_KEYS_LOWER:
         key_type = "special"
@@ -258,35 +290,35 @@ def get_subgroup(bind):
 
 
 def sort_key(bind):
-    """Ключ сортировки биндингов с учетом иерархии модификаторов и приоритета специальных клавиш"""
+    """Sorting key for bindings considering modifier hierarchy and special key priority"""
     key = bind.get("key", "")
-    # Получаем группу, модификаторы и тип ключа из get_subgroup
+    # Get group, modifiers, and key type from get_subgroup
     group, mod_key, key_type = get_subgroup(bind)
 
-    # Приоритет в зависимости от типа ключа
+    # Priority depending on key type
     type_priority = {"special": 0, "digit": 1, "letter": 2, "other": 3}[key_type]
 
-    # Определяем порядок сортировки внутри типа
+    # Determine sorting order within the type
     key_lower = key.lower()
     if key_type == "special":
-        order = SPECIAL_ORDER_LOWER[key_lower]  # порядковый номер из словаря
+        order = SPECIAL_ORDER_LOWER[key_lower]  # ordinal number from the dictionary
     else:
-        order = key_lower  # для цифр, букв и других сортируем по алфавиту
+        order = key_lower  # for digits, letters, and others sort alphabetically
 
-    # Внутри группы сортируем по модификаторам, затем по приоритету типа, затем по порядку
+    # Within a group, sort by modifiers, then by type priority, then by order
     return (group, mod_key, type_priority, order)
 
 
 def format_key_combo(bind):
-    """Форматирует комбинацию клавиш для отображения"""
-    # Если тип gesture, форматируем как читаемый жест
+    """Formats the key combination for display"""
+    # If the type is gesture, format as a readable gesture
     if bind.get("type", "").startswith("gesture"):
         key = bind.get("key", "")
         parts = [p.strip() for p in key.split(",")]
         if len(parts) >= 2:
             fingers = parts[0]
             direction = parts[1]
-            # Маппинг направлений для читаемости
+            # Direction mapping for readability
             dir_map = {
                 "horizontal": "horizontal",
                 "vertical": "vertical",
@@ -299,12 +331,12 @@ def format_key_combo(bind):
             return f"{fingers} fingers {direction}"
         else:
             return key
-    # Модификаторы
+    # Modifiers
     mods = []
     if bind.get("mod"):
-        # Разделяем модификаторы по запятой и пробелу
+        # Split modifiers by comma and space
         raw = bind["mod"]
-        # Заменяем запятые на пробелы, затем split
+        # Replace commas with spaces, then split
         raw = raw.replace(",", " ")
         mod_list = [m.strip() for m in raw.split() if m.strip()]
         mod_map = {
@@ -320,26 +352,26 @@ def format_key_combo(bind):
         for mod in mod_list:
             mods.append(mod_map.get(mod.upper(), mod.upper()))
 
-    # Клавиша
+    # Key
     key = bind.get("key", "?")
-    # Проверяем, есть ли ключ в маппинге специальных клавиш
+    # Check if the key is in the special key mapping
     if key in SPECIAL_KEYS:
         key = SPECIAL_KEYS[key]
     elif key.startswith("XF86"):
-        # Общий случай XF86 клавиш
-        key = key[4:]  # Убираем префикс
+        # General case of XF86 keys
+        key = key[4:]  # Remove the prefix
         key = key.replace("_", " ").title()
     elif key.isdigit():
-        key = key  # Оставляем как есть
+        key = key  # Leave as is
     elif len(key) == 1 and key.isalpha():
         key = key.upper()
     elif key.startswith("mouse:"):
         key = key.replace("mouse:", "Mouse ")
     else:
-        # Оставляем как есть, но делаем первую букву заглавной
+        # Leave as is, but capitalize the first letter
         key = key.replace("_", " ").title()
 
-    # Собираем комбинацию
+    # Assemble the combination
     if mods:
         return " + ".join(mods + [key])
     else:
@@ -347,26 +379,26 @@ def format_key_combo(bind):
 
 
 def main():
-    # Создаем приложение
+    # Create the application
     app = QGuiApplication(sys.argv)
     app.setApplicationName("Hyprland Hotkeys")
 
-    # Устанавливаем глобальный шрифт
+    # Set the global font
     font = QFont("Adwaita Mono Nerd Font", 14)
     font.setWeight(QFont.Weight.Bold)
     app.setFont(font)
 
-    # Путь к директории конфигурации Hyprland
+    # Path to the Hyprland configuration directory
     config_dir = Path.home() / ".config" / "hypr"
 
-    # Парсим биндинги из всех .conf файлов в директории
+    # Parse bindings from all .conf files in the directory
     bindings = parse_hypr_bindings(config_dir)
 
     if not bindings:
         print("No bindings found or error reading config file")
         sys.exit(1)
 
-    # Группировка и сортировка биндингов (обратный порядок типов)
+    # Grouping and sorting bindings (reverse type order)
     type_order = ["hyprexpo-gesture", "gesture", "bindm", "bindl", "bindel", "bind"]
     grouped = {t: [] for t in type_order}
     for bind in bindings:
@@ -374,19 +406,19 @@ def main():
         if t in grouped:
             grouped[t].append(bind)
         else:
-            # Если тип не известен, добавляем в конец
+            # If the type is unknown, add it at the end
             if "unknown" not in grouped:
                 grouped["unknown"] = []
             grouped["unknown"].append(bind)
 
-    # Используем внешнюю функцию sort_key, определенную выше
+    # Use the external sort_key function defined above
 
     formatted_bindings = []
-    raw_bindings_for_save = []  # Сохраняем оригинальные биндинги с original_line
+    raw_bindings_for_save = []  # Keep original bindings with original_line
     prev_type = None
     for t in type_order + (["unknown"] if "unknown" in grouped else []):
         if t in grouped and grouped[t]:
-            # Добавляем разделитель между типами, если предыдущий тип был
+            # Add a separator between types if there was a previous type
             if prev_type is not None:
                 formatted_bindings.append({
                     "isSeparator": True,
@@ -397,13 +429,13 @@ def main():
                     "sourcePath": "",
                     "originalLine": "",
                 })
-            # Сортировка внутри группы с учетом модификаторов
+            # Sorting within the group considering modifiers
             group = sorted(grouped[t], key=sort_key)
             prev_subgroup = None
             for bind in group:
                 subgroup = get_subgroup(bind)
                 if prev_subgroup is not None and subgroup != prev_subgroup:
-                    # Добавляем разделитель между подгруппами
+                    # Add a separator between subgroups
                     formatted_bindings.append({
                         "isSeparator": True,
                         "keyCombo": "",
@@ -426,7 +458,7 @@ def main():
             prev_type = t
     print(f"Loaded {len(formatted_bindings)} bindings")
 
-    # Собираем уникальные исходные файлы для отображения в заголовке
+    # Collect unique source files for display in the header
     unique_files = set()
     for bind in formatted_bindings:
         sf = bind.get("sourcePath")
@@ -438,13 +470,13 @@ def main():
         else "No source files"
     )
 
-    # Создаем QML движок
+    # Create the QML engine
     engine = QQmlApplicationEngine()
 
-    # Создаем обработчик сохранения
+    # Create the save handler
     save_handler = SaveHandler()
 
-    # Передаем биндинги, шрифт, информацию об источниках и обработчик сохранения в контекст QML
+    # Pass bindings, font, source info, and save handler to the QML context
     context = engine.rootContext()
     if context:
         context.setContextProperty("bindingsModel", formatted_bindings)
@@ -453,7 +485,7 @@ def main():
         context.setContextProperty("saveHandler", save_handler)
         context.setContextProperty("rawBindingsForSave", raw_bindings_for_save)
 
-    # Загружаем QML файл
+    # Load the QML file
     qml_file = Path(__file__).parent / "HotkeyWindow.qml"
     if not qml_file.exists():
         print(f"QML file not found: {qml_file}")
@@ -465,7 +497,7 @@ def main():
         print("Failed to load QML")
         sys.exit(1)
 
-    # Автоматическое закрытие через 10 секунд (опционально)
+    # Automatic close after 10 seconds (optional)
     # from PyQt6.QtCore import QTimer
     # QTimer.singleShot(10000, engine.rootObjects()[0].close)
 

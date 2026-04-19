@@ -24,17 +24,17 @@ Window {
     property string gruvboxAqua: "#689d6a"
     property string gruvboxGray: "#a89984"
 
-    // Цвета для разных типов биндингов
+    // Colors for different binding types
     property var typeColors: ({
         "bind": gruvboxAqua,
         "bindel": gruvboxBlue,
-        "bindl": gruvboxBlue, // объединены с bindel
+        "bindl": gruvboxBlue, // merged with bindel
         "bindm": gruvboxPurple,
         "gesture": gruvboxGreen,
         "hyprexpo-gesture": gruvboxRed
     })
 
-    // Системная цветовая схема окна (используем системные цвета)
+    // System window color scheme (using system colors)
     SystemPalette { id: systemPalette; colorGroup: SystemPalette.Active }
 
     Rectangle {
@@ -44,7 +44,7 @@ Window {
         border.width: 1
         border.color: systemPalette.mid
 
-        // Внутренний контейнер с темой gruvbox dark
+        // Inner container with gruvbox dark theme
         Rectangle {
             id: contentContainer
             anchors.fill: parent
@@ -55,7 +55,7 @@ Window {
                 anchors.margins: 12
                 // spacing: 4
 
-                // Заголовок
+                // Header
                 Rectangle {
                     id: titleBar
                     Layout.fillWidth: true
@@ -83,14 +83,14 @@ Window {
                     }
                 }
 
-                // Список горячих клавиш с прокруткой
+                // Hotkey list with scrolling
                 ScrollView {
                     id: scrollView
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     clip: true
 
-                    ScrollBar.vertical: null
+                    ScrollBar.vertical: ScrollBar { }
 
                     ListView {
                         id: listView
@@ -108,7 +108,7 @@ Window {
                                 // spacing: 12
                                 visible: !parent.isSeparator
 
-                                // Левая колонка: клавиши с рамками (20% ширины)
+                                // Left column: keys with frames (20% width)
                                 Item {
                                     width: parent.width * 0.2
                                     height: parent.height
@@ -145,7 +145,7 @@ Window {
                                     }
                                 }
 
-                                // Правая колонка: действие (80% ширины)
+                                // Right column: action (80% width)
                                 Item {
                                     width: parent.width * 0.8
                                     height: parent.height
@@ -163,7 +163,7 @@ Window {
                             }
                         }
 
-                        // Заглушка, если нет биндингов
+                        // Placeholder if no bindings
                         Label {
                             anchors.centerIn: parent
                             text: "No keyboard bindings found"
@@ -174,7 +174,7 @@ Window {
                     }
                 }
 
-                // Строка состояния
+                // Status line
                 Label {
                     id: statusLabel
                     Layout.fillWidth: true
@@ -188,13 +188,13 @@ Window {
         }
     }
 
-    // Обработка нажатия ESC
+    // ESC key handling
     Shortcut {
         sequence: "Escape"
         onActivated: root.close()
     }
 
-    // Обработка сохранения по Ctrl+S
+    // Ctrl+S save handling
     Shortcut {
         sequence: "Ctrl+S"
         onActivated: {
