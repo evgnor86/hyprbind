@@ -1,6 +1,8 @@
 # Hyprland Hotkeys Manager
 
-A simple application for viewing and dump ordered Hyprland hotkeys to `~/.config/hypr/bindings.conf`. 
+A simple application for viewing and dump ordered Hyprland hotkeys to `~/.config/hypr/bindings.conf`.
+
+![Screenshot](screenshot.png)
 
 ## Features
 
