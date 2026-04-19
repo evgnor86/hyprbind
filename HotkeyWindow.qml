@@ -91,12 +91,15 @@ Window {
                     clip: true
 
                     ScrollBar.vertical: ScrollBar { }
+                    ScrollBar.horizontal: ScrollBar { }
 
                     ListView {
                         id: listView
                         model: bindings
                         spacing: 8
-                        delegate: Rectangle {
+                        delegate: 
+                        
+                        Rectangle {
                             width: listView.width
                             height: modelData.isSeparator ? 12 : 30
                             color: "transparent"
@@ -123,23 +126,24 @@ Window {
 
                                         Repeater {
                                             model: keyPartsRow.parts
-                                            delegate: Rectangle {
-                                                height: 30
-                                                width: Math.max(keyLabel.implicitWidth + 8, 36)
-                                                color: "transparent"
-                                                border.width: 1
-                                                border.color: root.typeColors[keyPartsRow.bindType] ? root.typeColors[keyPartsRow.bindType] : gruvboxAqua
-                                                radius: 4
+                                            delegate: 
+                                                Rectangle {
+                                                    height: 30
+                                                    width: Math.max(keyLabel.implicitWidth + 8, 36)
+                                                    color: "transparent"
+                                                    border.width: 1
+                                                    border.color: root.typeColors[keyPartsRow.bindType] ? root.typeColors[keyPartsRow.bindType] : gruvboxAqua
+                                                    radius: 4
 
-                                                Label {
-                                                    id: keyLabel
-                                                    anchors.centerIn: parent
-                                                    text: modelData
-                                                    color: root.typeColors[keyPartsRow.bindType] ? root.typeColors[keyPartsRow.bindType] : gruvboxAqua
-                                                    horizontalAlignment: Text.AlignHCenter
-                                                    font: appFont
+                                                    Label {
+                                                        id: keyLabel
+                                                        anchors.centerIn: parent
+                                                        text: modelData
+                                                        color: root.typeColors[keyPartsRow.bindType] ? root.typeColors[keyPartsRow.bindType] : gruvboxAqua
+                                                        horizontalAlignment: Text.AlignHCenter
+                                                        font: appFont
+                                                    }
                                                 }
-                                            }
                                         }
 
                                     }
@@ -150,14 +154,28 @@ Window {
                                     width: parent.width * 0.8
                                     height: parent.height
 
-                                    Label {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 8
-                                        text: modelData.action
-                                        color: root.typeColors[modelData.bindType] ? root.typeColors[modelData.bindType] : gruvboxAqua
-                                        wrapMode: Text.WordWrap
-                                        verticalAlignment: Text.AlignVCenter
-                                        font: appFont
+                                    Rectangle {
+                                        id: actionRect
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: "transparent"
+                                        border.width: 1
+                                        border.color: root.typeColors[modelData.bindType] ? root.typeColors[modelData.bindType] : gruvboxAqua
+                                        radius: 4
+
+                                        Label {
+                                            id: actionLabel
+                                            anchors.fill: parent
+                                            anchors.margins: 4
+                                            text: modelData.action
+                                            color: root.typeColors[modelData.bindType] ? root.typeColors[modelData.bindType] : gruvboxAqua
+                                            wrapMode: Text.NoWrap
+                                            elide: Text.ElideRight
+                                            font: appFont
+                                        }
+
+                                        width: Math.min(actionLabel.implicitWidth + 8, parent.width)
+                                        height: 30 //actionLabel.implicitHeight + 8
                                     }
                                 }
                             }
