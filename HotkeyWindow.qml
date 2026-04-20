@@ -90,8 +90,12 @@ Window {
                     Layout.fillHeight: true
                     clip: true
 
-                    ScrollBar.vertical: ScrollBar { }
-                    ScrollBar.horizontal: ScrollBar { }
+                    ScrollBar.vertical: ScrollBar {
+                        policy: ScrollBar.AlwaysOff
+                    }
+                    ScrollBar.horizontal: ScrollBar {
+                        policy: ScrollBar.AlwaysOff
+                    }
 
                     ListView {
                         id: listView

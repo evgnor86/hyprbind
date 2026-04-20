@@ -1,4 +1,4 @@
-# Hyprland Hotkeys Manager
+# Hyprland Keyboard Shortcuts Viewer
 
 A simple application for viewing and dump ordered Hyprland hotkeys to `~/.config/hypr/bindings.conf`.
 
@@ -10,7 +10,7 @@ A simple application for viewing and dump ordered Hyprland hotkeys to `~/.config
 
 * **Grouping and sorting** — bindings are grouped by type (`bind`, `bindel`, `bindm`, `gesture`, `hyprexpo-gesture`) and sorted using a complex hierarchy:
 
-  * First, bindings without modifiers
+  * First, bindings without modifiersHotkeys Manager
 
   * Then only with Alt/Ctrl/Shift (without SUPER)
 
